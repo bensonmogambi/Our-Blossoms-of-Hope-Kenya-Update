@@ -1,0 +1,81 @@
+{
+  "categories": {
+    "basketball": "Basketball",
+    "football": "Football",
+    "community": "Community"
+  },
+  "items": [
+    {
+      "id": "gameday",
+      "src": "assets/img/portfolio/game-day.jpg",
+      "title": "Game Day",
+      "category": "basketball",
+      "alt": "Basketball teams on game day",
+      "added": "2024-02-06"
+    },
+    {
+      "id": "footballteam",
+      "src": "assets/img/portfolio/football-team.jpg",
+      "title": "Football Team",
+      "category": "football",
+      "alt": "Girls football team",
+      "added": "2024-02-06"
+    },
+    {
+      "id": "maasaioutreach",
+      "src": "assets/img/portfolio/maasai-outreach.jpg",
+      "title": "Maasai Outreach",
+      "category": "community",
+      "alt": "Maasai community outreach",
+      "added": "2024-02-06"
+    },
+    {
+      "id": "basketballteam",
+      "src": "assets/img/portfolio/basketball-team.jpg",
+      "title": "Basketball Team",
+      "category": "basketball",
+      "alt": "Girls basketball team",
+      "added": "2024-02-06"
+    },
+    {
+      "id": "footballhuddle",
+      "src": "assets/img/portfolio/football-huddle.jpg",
+      "title": "Team Huddle",
+      "category": "football",
+      "alt": "Football team huddle",
+      "added": "2024-02-06"
+    },
+    {
+      "id": "younghoopers",
+      "src": "assets/img/portfolio/young-hoopers.jpg",
+      "title": "Young Hoopers",
+      "category": "basketball",
+      "alt": "Young basketball players",
+      "added": "2024-02-06"
+    },
+    {
+      "id": "maasaigirls",
+      "src": "assets/img/portfolio/maasai-girls.jpg",
+      "title": "Maasai Girls",
+      "category": "community",
+      "alt": "Girls from the Maasai community",
+      "added": "2024-02-06"
+    },
+    {
+      "id": "kidscamp",
+      "src": "assets/img/portfolio/kids-camp.jpg",
+      "title": "Kids Camp",
+      "category": "community",
+      "alt": "Kids at camp",
+      "added": "2024-02-06"
+    },
+    {
+      "id": "trainingcamp",
+      "src": "assets/img/portfolio/training-camp.jpg",
+      "title": "Training Camp",
+      "category": "community",
+      "alt": "Kids at training camp",
+      "added": "2024-02-06"
+    }
+  ]
+}

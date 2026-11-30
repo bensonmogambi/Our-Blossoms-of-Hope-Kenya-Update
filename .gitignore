@@ -1,0 +1,10 @@
+# Editor / OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Admin secrets & uploaded photos live on the server only
+obohk.com/admin/storage/*.php
+obohk.com/uploads/gallery/*
+!obohk.com/uploads/gallery/.gitkeep

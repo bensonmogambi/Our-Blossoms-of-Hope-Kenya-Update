@@ -115,16 +115,6 @@
   })
 
   /**
-   * Mobile nav dropdowns activate
-   */
-  on('click', '.navbar .dropdown > a', function(e) {
-    if (select('#navbar').classList.contains('navbar-mobile')) {
-      e.preventDefault()
-      this.nextElementSibling.classList.toggle('dropdown-active')
-    }
-  }, true)
-
-  /**
    * Scrool with ofset on links with a class name .scrollto
    */
   on('click', '.scrollto', function(e) {
@@ -164,13 +154,6 @@
   }
 
   /**
-   * Initiate glightbox 
-   */
-  const glightbox = GLightbox({
-    selector: '.glightbox'
-  });
-
-  /**
    * Testimonials slider
    */
   new Swiper('.testimonials-slider', {
@@ -188,65 +171,96 @@
     }
   });
 
-  function getCurrentScroll() {
-    return window.pageYOffset || document.documentElement.scrollTop;
+  /**
+   * Portfolio gallery
+   * Photos come from data/gallery.json (managed in /admin). If that file
+   * can't be loaded, the photos already written in index.html are used.
+   */
+  const safeSrc = (src) => typeof src === 'string' && /^(assets|uploads)\/[\w\-./]+\.(jpe?g|png|webp)$/i.test(src) && !src.includes('..')
+  const safeKey = (k) => typeof k === 'string' && /^[a-z0-9-]+$/.test(k)
+
+  const buildGallery = (data, container, filters) => {
+    const cats = data.categories || {}
+    const items = (data.items || []).filter(i => safeSrc(i.src) && safeKey(i.category))
+    if (!items.length) return
+
+    // Filter buttons
+    filters.innerHTML = ''
+    const addFilter = (filter, label, active) => {
+      const li = document.createElement('li')
+      li.dataset.filter = filter
+      li.textContent = label
+      if (active) li.className = 'filter-active'
+      filters.appendChild(li)
+    }
+    addFilter('*', 'All', true)
+    Object.keys(cats).filter(safeKey).forEach(k => {
+      if (items.some(i => i.category === k)) addFilter('.filter-' + k, cats[k])
+    })
+
+    // Photos
+    container.innerHTML = ''
+    items.forEach(item => {
+      const col = document.createElement('div')
+      col.className = 'col-lg-4 col-md-6 portfolio-item filter-' + item.category
+
+      const img = document.createElement('img')
+      img.src = item.src
+      img.className = 'img-fluid'
+      img.alt = item.alt || item.title || ''
+
+      const info = document.createElement('div')
+      info.className = 'portfolio-info'
+      const h4 = document.createElement('h4')
+      h4.textContent = item.title || ''
+      const p = document.createElement('p')
+      p.textContent = cats[item.category] || ''
+      const a = document.createElement('a')
+      a.href = item.src
+      a.className = 'portfolio-lightbox preview-link'
+      a.title = item.title || ''
+      a.setAttribute('data-gallery', 'portfolioGallery')
+      a.setAttribute('aria-label', 'Enlarge ' + (item.title || 'photo'))
+      a.innerHTML = '<i class="bx bx-plus"></i>'
+
+      info.append(h4, p, a)
+      col.append(img, info)
+      container.appendChild(col)
+    })
   }
 
-  /**
-   * Porfolio isotope and filter
-   */
-  window.addEventListener('load', () => {
+  const imagesLoaded = (container) => Promise.all(
+    [...container.querySelectorAll('img')].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r }))
+  )
 
-    let portfolioContainer = select('.portfolio-container');
+  window.addEventListener('load', async () => {
+    const container = select('.portfolio-container')
+    const filters = select('#portfolio-flters')
+    if (!container || !filters) return
 
-    if (portfolioContainer) {
-      let portfolioIsotope = new Isotope(portfolioContainer, {
-        itemSelector: '.portfolio-item'
-      });
-
-      let portfolioFilters = select('#portfolio-flters li', true);
-
-      on('click', '#portfolio-flters li', function(e) {
-        e.preventDefault();
-        portfolioFilters.forEach(function(el) {
-          el.classList.remove('filter-active');
-        });
-        this.classList.add('filter-active');
-
-        portfolioIsotope.arrange({
-          filter: this.getAttribute('data-filter')
-        });
-        portfolioIsotope.on('arrangeComplete', function() {
-          AOS.refresh()
-        });
-
-      }, true);
+    try {
+      const res = await fetch('data/gallery.json', { cache: 'no-cache' })
+      if (res.ok) buildGallery(await res.json(), container, filters)
+    } catch (e) {
+      // offline or opened as a local file: keep the photos in the HTML
     }
 
-  });
+    await imagesLoaded(container)
 
-  /**
-   * Initiate portfolio lightbox 
-   */
-  const portfolioLightbox = GLightbox({
-    selector: '.portfolio-lightbox'
-  });
+    const portfolioIsotope = new Isotope(container, {
+      itemSelector: '.portfolio-item'
+    })
+    portfolioIsotope.on('arrangeComplete', () => AOS.refresh())
 
-  /**
-   * Portfolio details slider
-   */
-  new Swiper('.portfolio-details-slider', {
-    speed: 400,
-    loop: true,
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false
-    },
-    pagination: {
-      el: '.swiper-pagination',
-      type: 'bullets',
-      clickable: true
-    }
+    filters.addEventListener('click', (e) => {
+      const li = e.target.closest('li')
+      if (!li) return
+      filters.querySelectorAll('li').forEach(el => el.classList.remove('filter-active'))
+      li.classList.add('filter-active')
+      portfolioIsotope.arrange({ filter: li.getAttribute('data-filter') })
+    })
+
+    GLightbox({ selector: '.portfolio-lightbox' })
   });
 
   /**
@@ -266,36 +280,75 @@
    */
   new PureCounter();
 
-  $(document).ready(function() {
-    var currentStep = 0;
-    var steps = $(".step");
-    
-    function showStep(index) {
-        steps.hide();
-        steps.eq(index).show();
-        if (index === 0) {
-            $(".previous-step").hide();
-        } else {
-            $(".previous-step").show();
-        }
-        if (index === steps.length - 1) {
-            $(".next-step").hide();
-        } else {
-            $(".next-step").show();
-        }
+  /**
+   * Current year in the footer
+   */
+  let year = select('#year')
+  if (year) year.textContent = new Date().getFullYear()
+
+  /**
+   * Contact & newsletter forms
+   * Sent through FormSubmit (https://formsubmit.co) - no server needed.
+   * The very first submission sends an activation email to FORM_EMAIL;
+   * click the link in it once and every later message is delivered.
+   */
+  const FORM_EMAIL = 'aubreyyholladay01@gmail.com'
+  const FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + FORM_EMAIL
+
+  const setStatus = (form, state, text) => {
+    // Contact form has its own loading / error / sent boxes
+    let loading = form.querySelector('.loading')
+    let error = form.querySelector('.error-message')
+    let sent = form.querySelector('.sent-message')
+    if (loading) {
+      loading.style.display = state === 'loading' ? 'block' : 'none'
+      error.style.display = state === 'error' ? 'block' : 'none'
+      sent.style.display = state === 'sent' ? 'block' : 'none'
+      if (state === 'error') error.textContent = text
+      return
     }
-    
-    $(".next-step").click(function() {
-        currentStep++;
-        showStep(currentStep);
-    });
-    
-    $(".previous-step").click(function() {
-        currentStep--;
-        showStep(currentStep);
-    });
-    
-    showStep(currentStep);
-});
+    // Newsletter form uses a single status line under it
+    let status = select('#newsletter-status')
+    if (status) {
+      status.className = 'newsletter-status ' + state
+      status.textContent = text || ''
+    }
+  }
+
+  select('.js-form', true).forEach(form => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault()
+
+      let data = Object.fromEntries(new FormData(form).entries())
+      if (data._honey) return // spam bot filled the hidden field
+      delete data._honey
+
+      data._subject = form.dataset.subject || 'New website message'
+      data._template = 'table'
+      data._captcha = 'false'
+
+      let button = form.querySelector('[type=submit]')
+      button.disabled = true
+      setStatus(form, 'loading', 'Sending...')
+
+      try {
+        let response = await fetch(FORM_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        })
+        let result = await response.json().catch(() => ({}))
+        if (!response.ok || result.success === 'false' || result.success === false) {
+          throw new Error(result.message || 'Request failed')
+        }
+        form.reset()
+        setStatus(form, 'sent', 'Thank you for subscribing!')
+      } catch (err) {
+        setStatus(form, 'error', 'Sorry, your message could not be sent. Please email us at ' + FORM_EMAIL + ' or call +254 797 515586.')
+      } finally {
+        button.disabled = false
+      }
+    })
+  })
 
 })()
